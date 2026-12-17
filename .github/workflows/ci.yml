@@ -28,6 +28,9 @@ jobs:
           toolchains: x86_64-zephyr-elf
 
       - name: Twister (unit tests + application build)
+        # native_sim only supports the host (or llvm) toolchain, not the Zephyr SDK
+        env:
+          ZEPHYR_TOOLCHAIN_VARIANT: host
         run: |
           west twister -T ecu-monitor/tests -T ecu-monitor/firmware \
             -p native_sim --inline-logs -v --outdir twister-out
