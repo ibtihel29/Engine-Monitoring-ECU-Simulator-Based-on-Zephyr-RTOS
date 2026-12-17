@@ -1,14 +1,17 @@
-node_modules/
+# Zephyr / CMake
 build/
-*.log
-debug.log
-.env
-__pycache__/
-*.pyc
-*.o
-*.elf
-*.hex
-*.bin
-*.map
+twister-out*/
 
+# Node
+node_modules/
+*.jsonl
+
+# Editors / OS
 .vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

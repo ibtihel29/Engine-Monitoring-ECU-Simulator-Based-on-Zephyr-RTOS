@@ -1,0 +1,14 @@
+# West manifest: lets `west init -l` (and CI) fetch the exact Zephyr version
+# this project is developed against. native_sim needs no extra modules.
+manifest:
+  self:
+    path: ecu-monitor
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.5.0

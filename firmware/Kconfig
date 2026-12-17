@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "Automotive ECU Monitor"
+
+rsource "Kconfig.ecu"
+
+source "Kconfig.zephyr"

@@ -1,27 +1,47 @@
-# Dashboard ECU Zephyr
+# ECU dashboard
 
-Cette page affiche les mesures du simulateur `native_sim` en temps réel. Le serveur Node.js crée un pseudo-terminal avec `script`, lit les lignes JSON émises par Zephyr, puis les diffuse au navigateur avec Server-Sent Events. Les boutons de panne envoient les commandes au shell Zephyr via ce terminal. Sans serveur, la page ouverte directement utilise son mode démonstration.
+Zero-dependency web dashboard for the Zephyr ECU monitor.
 
-## Prérequis
-
-- WSL Ubuntu avec Zephyr et le simulateur compilé à `~/zephyrproject/build/ecu_monitor/zephyr/zephyr.exe`.
-- Node.js 18 ou plus récent, et la commande système `script` (généralement fournie par `util-linux`).
-- Le navigateur et le serveur sur la même machine.
-
-## Lancement
-
-Dans WSL Ubuntu :
-
-```sh
-cd /mnt/c/ibtihelpersonnel/projetzephyr/dashboard
-node server.js
+```
+public/
+  index.html        page structure
+  css/styles.css    design tokens (light + dark), layout
+  js/app.js         state, rendering, commands, exports
+  js/charts.js      canvas trend charts + SVG gauges
+  js/demo-ecu.js    browser port of the firmware (demo mode)
+server.js           Zephyr <-> browser bridge (SSE + REST)
 ```
 
-Ouvrir ensuite <http://localhost:3000>. Pour utiliser npm, `npm start` lance le même serveur. Arrêter avec Ctrl+C.
+## Run
 
-## Dépannage
+```sh
+node server.js                      # finds ../build/zephyr/zephyr.exe
+ECU_EXE=/path/to/zephyr.exe node server.js
+ECU_RECORD=session.jsonl node server.js   # also record the telemetry
+```
 
-- **Simulateur introuvable** : compiler Zephyr puis vérifier le chemin indiqué dans le message d'erreur et `~/zephyrproject`.
-- **`script` introuvable** : installer l'outil système avec `sudo apt install util-linux`.
-- **Port 3000 occupé** : arrêter l'autre serveur qui l'utilise avant de relancer.
-- **Pannes sans effet** : vérifier que le shell Zephyr est activé dans la configuration du simulateur.
+Then open <http://localhost:3000>.
+
+| Variable     | Default       | Purpose                                   |
+|--------------|---------------|-------------------------------------------|
+| `PORT`       | `3000`        | HTTP port                                 |
+| `HOST`       | `127.0.0.1`   | Bind address                              |
+| `ECU_EXE`    | auto-detected | Zephyr `native_sim` executable            |
+| `ECU_RECORD` | (off)         | Append every telemetry message to a file  |
+
+## Modes
+
+- **Live**: the server starts the firmware in a pseudo-terminal (`script`), parses its JSON Lines telemetry and streams it with Server-Sent Events. Commands go through a whitelisted REST endpoint and become `ecu ...` shell commands.
+- **Demo**: if no server or no firmware is found, or if `?demo` is in the URL, the page runs `demo-ecu.js`, a port of the firmware logic that emits the same messages. The page can therefore be hosted statically (GitHub Pages).
+
+Presentation deep links: `?demo&profile=highway&fault=overheat`.
+
+## API
+
+| Method | Path           | Description                                    |
+|--------|----------------|------------------------------------------------|
+| GET    | `/api/state`   | Snapshot: boot info, health, DTC table, history |
+| GET    | `/api/stream`  | SSE stream (snapshot first, then live messages) |
+| POST   | `/api/command` | `{"cmd":"fault","name":"overheat","duration":10}`, `{"cmd":"clear_faults"}`, `{"cmd":"clear_dtc"}`, `{"cmd":"profile","name":"sport"}` |
+
+The message format is described in [../docs/PROTOCOL.md](../docs/PROTOCOL.md).
