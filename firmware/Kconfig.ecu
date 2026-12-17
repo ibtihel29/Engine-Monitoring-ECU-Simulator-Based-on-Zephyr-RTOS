@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# ECU monitor tunables. Shared with the unit tests (tests/*/Kconfig).
+
+menu "ECU monitor"
+
+config ECU_SAMPLE_PERIOD_MS
+	int "Sensor acquisition period (ms)"
+	default 100
+	range 10 1000
+	help
+	  Period of the hard real-time acquisition task, driven by a k_timer.
+
+config ECU_SAMPLE_QUEUE_DEPTH
+	int "Sample queue depth"
+	default 16
+	help
+	  Depth of the message queue between the sampler and diagnostics
+	  tasks. When it is full, new samples are dropped and counted as
+	  overruns.
+
+config ECU_TELEMETRY_PERIOD_MS
+	int "Telemetry sample output period (ms)"
+	default 200
+
+config ECU_HEALTH_PERIOD_MS
+	int "Health / DTC table output period (ms)"
+	default 1000
+
+config ECU_WDT_TIMEOUT_MS
+	int "Task watchdog timeout (ms)"
+	default 1000
+	help
+	  Each real-time task registers a task_wdt channel and must feed it
+	  within this period. An expiry raises DTC P0606.
+
+config ECU_DTC_AGING_MS
+	int "Confirmed DTC aging time (ms)"
+	default 60000
+	help
+	  A confirmed DTC whose test keeps passing for this long is aged out
+	  (confirmedDTC bit cleared), like OBD warm-up cycle aging.
+
+config ECU_FAULT_DEFAULT_DURATION_S
+	int "Default injected fault duration (s)"
+	default 10
+
+endmenu

@@ -1,0 +1,13 @@
+sample:
+  name: Automotive ECU monitor
+  description: Real-time ECU monitoring with UDS-style DTC management
+tests:
+  ecu.app.build:
+    build_only: true
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim
+    tags:
+      - ecu

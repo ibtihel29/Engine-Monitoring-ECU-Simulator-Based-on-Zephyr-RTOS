@@ -1,9 +1,15 @@
 {
   "name": "ecu-dashboard",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Dashboard temps réel pour le simulateur ECU Zephyr",
+  "description": "Real-time dashboard and bridge for the Zephyr RTOS ECU monitor (zero dependencies)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "start": "node server.js"
-  }
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/js/app.js && node --check public/js/charts.js && node --check public/js/demo-ecu.js"
+  },
+  "license": "Apache-2.0"
 }
